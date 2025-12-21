@@ -1,0 +1,8 @@
+window.APP_CONFIG = {
+  GOOGLE_MAPS_API_KEY: "AIzaSyDQF8Kr9WuuPCNY1YGgoaCTCEBUhAqJmWc",
+  GOOGLE_MAPS_VERSION: "weekly",
+  GOOGLE_MAPS_LIBRARIES: [],
+  DEFAULT_CENTER: { lat: 25.4358, lng: 81.8463 },
+  DEFAULT_ZOOM: 6,
+  BACKEND_URL: "http://localhost:5000"
+};

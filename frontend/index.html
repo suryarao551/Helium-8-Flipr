@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Route Optimizer</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>AI Route Optimizer</h2>
+
+      <label>Hub</label>
+      <select id="hubSelect"></select>
+      <button id="setHubBtn">Set Hub</button>
+
+      <label>Delivery</label>
+      <select id="deliverySelect"></select>
+      <button id="addDeliveryBtn">Add Delivery</button>
+
+      <div id="deliveryList"></div>
+
+      <button id="runBtn" class="primary">Run</button>
+      <button id="resetBtn" class="secondary">Reset</button>
+
+      <div class="total-time" id="totalTime">
+  Total Time: —
+</div>
+
+
+      <div id="diag" class="diag"></div>
+    </aside>
+
+    <main class="map-area">
+      <div id="map"></div>
+      <div id="fatal" class="fatal">
+        <div id="fatalMsg"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="web/config.js"></script>
+  <script src="web/loader.js"></script>
+  <script src="web/dashboard.js"></script>
+</body>
+
+</html>

@@ -105,41 +105,64 @@ function bindUI() {
     const city = cities.find(c => c.name === name);
     if (!city) return;
 
-    // ❌ prevent duplicate delivery
     if (deliveries.some(d => d.name === city.name)) return;
 
     deliveries.push(city);
-
     renderDeliveries();
-
-    // ✅ KEEP PRIORITY DROPDOWN IN SYNC
     updatePriorityDropdown();
   };
 
   // ================= ADD PRIORITY =================
   document.getElementById("addPriorityBtn").onclick = () => {
-  const dropdown = document.getElementById("priorityDropdown");
-  const cityName = dropdown.value;
+    const dropdown = document.getElementById("priorityDropdown");
+    const cityName = dropdown.value;
+    if (!cityName) return;
 
-  if (!cityName) return;
+    if (window.priorityCities.includes(cityName)) return;
 
-  // ❌ DOM se nahi, ARRAY se check karo
-  if (window.priorityCities.includes(cityName)) return;
+    window.priorityCities.push(cityName);
+    console.log("✅ priorityCities:", window.priorityCities);
 
-  window.priorityCities.push(cityName);
-
-  console.log("✅ priorityCities:", window.priorityCities);
-
-  renderPriorityList();
-  updatePriorityDropdown();
-};
-
+    renderPriorityList();
+    updatePriorityDropdown();
+  };
 
   // ================= RUN =================
   document.getElementById("runBtn").onclick = runOptimization;
 
   // ================= RESET =================
   document.getElementById("resetBtn").onclick = resetAll;
+
+  // ================= 🔥 EXPLAIN BUTTON (FIXED) =================
+  const explainBtn = document.getElementById("explainBtn");
+  if (explainBtn) {
+    explainBtn.onclick = async () => {
+      console.log("🟢 Explain button clicked");
+
+      const box = document.getElementById("aiExplanation");
+      box.textContent = "Thinking… 🤖";
+
+      try {
+        const res = await fetch(`${APP_CONFIG.BACKEND_URL}/api/explain`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            startCity: hub?.name,
+            targets: deliveries.map(d => d.name),
+            priority: window.priorityCities || [],
+            finalRoute: window.lastRoute,
+            totalTime: window.lastTotalTime
+          })
+        });
+
+        const data = await res.json();
+        box.textContent = data.explanation || "No explanation available.";
+      } catch (err) {
+        console.error("Explain error:", err);
+        box.textContent = "Failed to get explanation.";
+      }
+    };
+  }
 }
 
 
@@ -187,15 +210,18 @@ async function runOptimization() {
 
   const deliveryNames = deliveries.map(d => d.name);
 
-  // 🔐 safety
+  // 🔐 Safety: priority must be subset of deliveries
   const priorityCities = Array.isArray(window.priorityCities)
     ? window.priorityCities.filter(c => deliveryNames.includes(c))
     : [];
 
   console.log("📦 Deliveries:", deliveryNames);
-  console.log("⭐ Priority cities (clean):", priorityCities);
+  console.log("⭐ Priority cities:", priorityCities);
 
   try {
+    // 🧹 CLEAR PREVIOUS ROUTES
+    clearAllRoutes();
+
     // =====================================================
     // 1️⃣ NORMAL ROUTE (NO PRIORITY) — ⬛ BLACK
     // =====================================================
@@ -205,22 +231,22 @@ async function runOptimization() {
       body: JSON.stringify({
         startCity: hub.name,
         targets: deliveryNames,
-        priority: [],                 // ❌ explicitly empty
+        priority: [],
         algorithm: "GA_ACO_SA"
       })
     });
 
     if (!normalRes.ok) {
-      const t = await normalRes.text();
-      throw new Error("Normal route failed: " + t);
+      throw new Error("Normal route failed");
     }
 
     const normalData = await normalRes.json();
     console.log("⬛ Normal route:", normalData.route);
 
-    // ⬛ draw BLACK route
-    drawRoute(normalData.route, "normal");
-
+    drawRoute(normalData.route, {
+      color: "#000000",
+      type: "normal"
+    });
 
     // =====================================================
     // 2️⃣ PRIORITY ROUTE — 🔵 BLUE
@@ -231,24 +257,31 @@ async function runOptimization() {
       body: JSON.stringify({
         startCity: hub.name,
         targets: deliveryNames,
-        priority: priorityCities,     // ✅ actual priority array
+        priority: priorityCities,
         algorithm: "GA_ACO_SA"
       })
     });
 
     if (!priorityRes.ok) {
-      const t = await priorityRes.text();
-      throw new Error("Priority route failed: " + t);
+      throw new Error("Priority route failed");
     }
 
     const priorityData = await priorityRes.json();
     console.log("🔵 Priority route:", priorityData.route);
 
-    // 🔵 draw BLUE route
-    drawRoute(priorityData.route, "priority");
+    drawRoute(priorityData.route, {
+      color: "#2563eb",
+      type: "priority"
+    });
 
-    // ⏱️ show time of PRIORITY route
+    // ⏱️ show PRIORITY route time
     setTotalTime(priorityData.totalTime);
+
+    // 🔥 STORE FOR GEMINI CHATBOT
+    window.lastRoute = priorityData.route;
+    window.lastTotalTime = priorityData.totalTime;
+
+    console.log("✅ Route stored for Gemini explanation");
 
   } catch (err) {
     console.error("❌ Optimization error:", err);
@@ -257,62 +290,43 @@ async function runOptimization() {
 }
 
 
-function drawRoute(order, type) {
+
+function drawRoute(order, { color, type }) {
   if (!order || order.length < 2) return;
 
-  const origin = cities.find(c => c.name === order[0]);
-  const destination = cities.find(c => c.name === order[order.length - 1]);
+  const origin = cityToLatLng(order[0]);
+  const destination = cityToLatLng(order[order.length - 1]);
 
-  const waypoints = order.slice(1, -1).map(name => {
-    const c = cities.find(x => x.name === name);
-    return { location: toLatLng(c), stopover: true };
-  });
+  const waypoints = order.slice(1, -1).map(name => ({
+    location: cityToLatLng(name),
+    stopover: true
+  }));
 
   const renderer = new google.maps.DirectionsRenderer({
     map,
-    suppressMarkers: true,
+    suppressMarkers: false,
     preserveViewport: true,
     polylineOptions: {
-      strokeColor: type === "priority" ? "#2563eb" : "#000000",
-      strokeWeight: type === "priority" ? 6 : 4,
-      strokeOpacity: 0.9,
-      zIndex: type === "priority" ? 2 : 1
+      strokeColor: color,
+      strokeWeight: type === "priority" ? 7 : 4,
+      strokeOpacity: type === "priority" ? 0.95 : 0.6
     }
   });
 
+  if (type === "priority") window.priorityRenderer = renderer;
+  else window.normalRenderer = renderer;
+
   directionsService.route(
     {
-      origin: toLatLng(origin),
-      destination: toLatLng(destination),
+      origin,
+      destination,
       waypoints,
       travelMode: google.maps.TravelMode.DRIVING
     },
-    (result, status) => {
-      if (status !== "OK") {
-        console.error("Directions failed:", status);
-        return;
+    (res, status) => {
+      if (status === "OK") {
+        renderer.setDirections(res);
       }
-
-      renderer.setDirections(result);
-
-      const legs = result.routes[0].legs;
-
-      legs.forEach((leg, i) => {
-        const from = leg.start_location;
-        const to = leg.end_location;
-
-        const offsetPos = getPerpendicularOffset(from, to, type);
-
-        new google.maps.Marker({
-          map,
-          position: offsetPos,
-          icon: createNumberedIcon(
-            i + 1,
-            type === "priority" ? "#2563eb" : "#000000"
-          ),
-          zIndex: type === "priority" ? 100 : 50
-        });
-      });
     }
   );
 }
@@ -506,6 +520,69 @@ function createNumberedIcon(number, color) {
 }
 
 
-function toLatLng(city) {
-  return { lat: city.lat, lng: city.lng };
+// function toLatLng(city) {
+//   return { lat: city.lat, lng: city.lng };
+// }
+
+
+const explainBtn = document.getElementById("explainBtn");
+if (explainBtn) {
+  explainBtn.onclick = async () => {
+    console.log("🟢 Explain button clicked");
+
+    const box = document.getElementById("aiExplanation");
+    box.textContent = "Thinking… 🤖";
+
+    const res = await fetch(`${APP_CONFIG.BACKEND_URL}/api/explain`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        startCity: hub?.name,
+        targets: deliveries.map(d => d.name),
+        priority: window.priorityCities || [],
+        finalRoute: window.lastRoute,
+        totalTime: window.lastTotalTime
+      })
+    });
+
+    const data = await res.json();
+    box.textContent = data.explanation || "No explanation available.";
+  };
+}
+
+
+function clearAllRoutes() {
+  if (window.normalRenderer) {
+    window.normalRenderer.set("directions", null);
+  }
+  if (window.priorityRenderer) {
+    window.priorityRenderer.set("directions", null);
+  }
+}
+
+function cityToLatLng(cityOrName) {
+  if (typeof cityOrName === "string") {
+    const c = cities.find(x => x.name === cityOrName);
+    return toLatLng(c);
+  }
+  return toLatLng(cityOrName);
+}
+
+document.getElementById("explainBtn").onclick = async () => {
+  console.log("🟢 Explain button clicked");
+};
+
+
+// Jab AI response aaye, usse aise format karein:
+function updateAIExplanation(text) {
+    const explanationDiv = document.getElementById('aiExplanation');
+    
+    // Formatting logical steps:
+    // 1. Route ko bold karna (e.g., Agra -> Varanasi)
+    let formattedText = text.replace(/([A-Za-z]+ \u2192 [A-Za-z\s \u2192]+)/g, '<b>$1</b>');
+    
+    // 2. Nayi lines ko paragraphs mein badalna
+    formattedText = formattedText.split('. ').map(sentence => `<p style="margin-bottom:8px">• ${sentence}.</p>`).join('');
+
+    explanationDiv.innerHTML = formattedText;
 }

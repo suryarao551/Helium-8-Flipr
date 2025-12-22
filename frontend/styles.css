@@ -115,3 +115,139 @@ button.secondary {
   text-align: center;
 }
 
+
+/* ================= POPUP OVERLAY ================= */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 999;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+/* ================= BOTTOM SHEET ================= */
+
+.bottomSheet {
+  background: #0f172a;
+  color: #e5e7eb;
+  width: 100%;
+  max-height: 45vh;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.4);
+  animation: slideUp 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+/* ================= HEADER ================= */
+
+.sheetHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  font-weight: 600;
+  border-bottom: 1px solid #1f2933;
+}
+
+.sheetHeader button {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ================= BODY ================= */
+
+.sheetBody {
+  padding: 16px 18px;
+  overflow-y: auto;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* Sidebar Styling */
+.sidebar {
+  padding: 20px;
+  background: #1a1c23;
+  color: #fff;
+  overflow-y: auto;
+}
+
+.card {
+  background: #2d2f39;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid #3f414e;
+}
+
+.cardTitle {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #a0aec0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Explanation Text Styling */
+.explanation-content {
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.explanation-content b {
+  color: #63b3ed; /* Highlights route points in blue */
+}
+
+.explanation-item {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #3f414e;
+}
+
+/* Buttons */
+.btn.full-width {
+  width: 100%;
+}
+
+.primary {
+  background: #3182ce;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.total-time-card {
+  background: #2d3748;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.time-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #48bb78;
+}

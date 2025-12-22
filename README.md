@@ -1,4 +1,4 @@
-# 🚚 Smart Multi-City Route Optimization System
+![WhatsApp Image 2025-12-22 at 3 22 30 PM](https://github.com/user-attachments/assets/4e7ddbe8-e2c5-4400-8b2c-03f59dc86afc)# 🚚 Smart Multi-City Route Optimization System
 
 ## 📖 Overview
 The **Smart Multi-City Route Optimization System** is an AI-powered logistics planner designed to optimize delivery routes across multiple cities using real road networks.  
@@ -55,4 +55,12 @@ The main objectives of this system are to:
 - **Dynamic recalculation:** Route can be recomputed if constraints or destinations change  
 
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/5fe5288b-9f36-4d60-a79b-f7431dd5246c" />
+<img width="1600" height="770" alt="image" src="https://github.com/user-attachments/assets/56ac41c7-3ca3-44af-8dff-f64af37f77d1" />
+<img width="1086" height="649" alt="image" src="https://github.com/user-attachments/assets/4a5dc675-92a8-4f15-973a-dda65d07301a" />
+
+---
+
+## Swagger UI 
+<img width="1880" height="540" alt="Screenshot 2025-12-22 151946" src="https://github.com/user-attachments/assets/74066a30-7f16-43cd-bc08-bb231b1c13c4" />
+
 

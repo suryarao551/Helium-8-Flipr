@@ -2,8 +2,21 @@
 <html>
 <head>
   <title>AI Route Optimizer</title>
+
+  <!-- Existing styles -->
   <link rel="stylesheet" href="styles.css"/>
+
+  <!-- ============================= -->
+  <!-- TomTom Maps SDK (ADDED) -->
+  <!-- ============================= -->
+  <link
+    rel="stylesheet"
+    href="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps.css"
+  />
+  <script src="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps-web.min.js"></script>
+  <script src="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/services/services-web.min.js"></script>
 </head>
+
 <body>
   <div class="app">
     <aside class="sidebar">
@@ -20,30 +33,36 @@
       <div id="deliveryList"></div>
 
       <section class="card">
-  <div class="cardTitle">Priority Deliveries</div>
+        <div class="cardTitle">Priority Deliveries</div>
 
-  <div class="inputRow">
-    <select id="priorityDropdown" class="input"></select>
-    <button id="addPriorityBtn" class="btn ghost">Add</button>
-  </div>
+        <div class="inputRow">
+          <select id="priorityDropdown" class="input"></select>
+          <button id="addPriorityBtn" class="btn ghost">Add</button>
+        </div>
 
-  <div id="priorityList" class="list"></div>
+        <div id="priorityList" class="list"></div>
 
-  <div class="muted">
-    Cities added here will be visited first, in the same order.
-  </div>
-</section>
+        <div class="muted">
+          Cities added here will be visited first, in the same order.
+        </div>
+      </section>
 
-    </section>
-
+      <!-- ============================= -->
+      <!-- Traffic Toggle (ADDED) -->
+      <!-- ============================= -->
+      <section class="card">
+        <label>
+          <input type="checkbox" id="trafficToggle" checked />
+          Show Live Traffic
+        </label>
+      </section>
 
       <button id="runBtn" class="primary">Run</button>
       <button id="resetBtn" class="secondary">Reset</button>
 
       <div class="total-time" id="totalTime">
-  Total Time: —
-</div>
-
+        Total Time: —
+      </div>
 
       <div id="diag" class="diag"></div>
     </aside>
@@ -56,9 +75,62 @@
     </main>
   </div>
 
+  <!-- ============================= -->
+  <!-- Existing JS (UNCHANGED) -->
+  <!-- ============================= -->
   <script src="web/config.js"></script>
   <script src="web/loader.js"></script>
   <script src="web/dashboard.js"></script>
-</body>
 
+  <!-- ============================= -->
+  <!-- TomTom Map + Traffic Logic -->
+  <!-- ============================= -->
+  <script>
+    // TOMTOM_API_KEY must be defined in web/config.js
+    const map = tt.map({
+      key: TOMTOM_API_KEY,
+      container: "map",
+      center: [78.0, 20.0], // India center (neutral)
+      zoom: 4
+    });
+
+    map.addControl(new tt.NavigationControl());
+
+    // Add traffic layer
+    map.on("load", () => {
+      map.addLayer({
+        id: "traffic-flow",
+        type: "line",
+        source: {
+          type: "vector",
+          url: "tomtom://traffic-flow"
+        },
+        "source-layer": "traffic_flow",
+        paint: {
+          "line-width": 3,
+          "line-color": [
+            "match",
+            ["get", "confidence"],
+            0, "#00ff00",   // free flow
+            1, "#ffff00",   // moderate
+            2, "#ff9900",   // heavy
+            3, "#ff0000",   // severe
+            "#cccccc"
+          ]
+        }
+      });
+    });
+
+    // Toggle traffic ON/OFF
+    document.getElementById("trafficToggle").addEventListener("change", (e) => {
+      if (map.getLayer("traffic-flow")) {
+        map.setLayoutProperty(
+          "traffic-flow",
+          "visibility",
+          e.target.checked ? "visible" : "none"
+        );
+      }
+    });
+  </script>
+</body>
 </html>

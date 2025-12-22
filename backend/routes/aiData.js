@@ -6,6 +6,20 @@ const router = express.Router();
 
 const AI_ENGINE_PATH = path.resolve(process.cwd(), "../ai-engine");
 
+/**
+ * @swagger
+ * /api/ai/cities:
+ *   get:
+ *     summary: Get list of supported cities with coordinates
+ *     description: Reads city latitude and longitude data from the AI engine dataset
+ *     tags:
+ *       - AI Data
+ *     responses:
+ *       200:
+ *         description: List of cities with latitude and longitude
+ *       500:
+ *         description: Failed to read city data
+ */
 router.get("/cities", (req, res) => {
   try {
     const raw = fs.readFileSync(

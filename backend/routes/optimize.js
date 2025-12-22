@@ -3,6 +3,58 @@ import { runOptimizer } from "../services/pythonBridge.js";
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/optimize:
+ *   post:
+ *     summary: Optimize multi-city delivery route
+ *     description: >
+ *       Sends route constraints to the Python AI engine and returns
+ *       the optimized city visitation order and total travel cost.
+ *     tags:
+ *       - Route Optimization
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - startCity
+ *               - targets
+ *             properties:
+ *               startCity:
+ *                 type: string
+ *               targets:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               priority:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               algorithm:
+ *                 type: string
+ *                 description: Optional algorithm selector (e.g. ACO, GA, SA)
+ *     responses:
+ *       200:
+ *         description: Optimized route result
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 route:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                 totalTime:
+ *                   type: number
+ *       400:
+ *         description: Invalid input
+ *       500:
+ *         description: Optimization failure
+ */
 router.post("/", async (req, res) => {
   let { startCity, targets, priority = [], algorithm } = req.body;
 

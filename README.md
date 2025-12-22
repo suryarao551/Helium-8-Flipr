@@ -1,4 +1,4 @@
-![WhatsApp Image 2025-12-22 at 3 22 30 PM](https://github.com/user-attachments/assets/4e7ddbe8-e2c5-4400-8b2c-03f59dc86afc)# 🚚 Smart Multi-City Route Optimization System
+
 
 ## 📖 Overview
 The **Smart Multi-City Route Optimization System** is an AI-powered logistics planner designed to optimize delivery routes across multiple cities using real road networks.  

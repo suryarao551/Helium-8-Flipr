@@ -1,85 +1,60 @@
-🚚 Smart Multi-City Route Optimization System
+# 🚚 Smart Multi-City Route Optimization System
 
-An AI-driven logistics route optimization system that computes efficient delivery routes across multiple cities using real road networks, hybrid optimization algorithms, and explainable AI.
+## 📖 Overview
+The **Smart Multi-City Route Optimization System** is an AI-powered logistics planner designed to optimize delivery routes across multiple cities using real road networks.  
+It helps logistics companies reduce travel distance, save time, and respect delivery priorities — ensuring efficient deliveries across wide geographic areas.
 
-This project compares unoptimized vs optimized routes and demonstrates how AI techniques significantly reduce travel time and distance while respecting priorities and constraints.
+---
 
-📌 Problem Statement
+## 🧩 Problem Statement
+Logistics companies often deliver goods to multiple cities using a single truck.  
+Manual route planning becomes inefficient when cities are far apart and have varying delivery priorities.
 
-Logistics companies often deliver goods to multiple cities using a single truck.
-Manual planning becomes inefficient when dealing with:
+This system intelligently computes the **most efficient route** by:
+- Minimizing total travel time and distance  
+- Respecting delivery priorities and time constraints  
+- Utilizing **real road networks (via OSRM)** instead of straight-line distances  
 
-Multiple destination cities
+---
 
-Delivery priorities
+## 🧠 Objective
+The main objectives of this system are to:
+- Generate optimized routes for multi-city delivery schedules  
+- Handle dynamic constraints such as **priority levels** and **delivery time windows**  
+- Provide AI-driven reasoning behind the chosen route  
 
-Time constraints
+---
 
-Long-distance routing
+## 📥 Input Format
+### Required Inputs
+- **Source City:** Starting point of the delivery truck  
+- **Destination Cities:** List of cities where deliveries must be made  
 
-Dynamic conditions
+### Optional Constraints
+- **Priority Level:** `High`, `Medium`, or `Low` for each destination  
+- **Delivery Time Windows:** Specific hours or intervals for time-sensitive deliveries  
 
-The objective is to design a system that automatically determines the optimal visiting order and route, minimizing total travel time and distance while providing clear explanations for its decisions.
+---
 
-🧾 Input Format
-Source City
-START_CITY = "Agar"
+## 📤 Output Format
+| Output Field | Description |
+|---------------|-------------|
+| **Unoptimized Route** | Baseline route (in the order cities were entered) |
+| **Optimized Route** | AI-computed route using OSRM road networks |
+| **Total Travel Time (minutes)** | Estimated total duration of the optimized trip |
+| **Total Distance (km)** | Total calculated distance covered |
+| **AI Explanation** | Brief reasoning behind the chosen route and constraint handling |
 
-Destination Cities
-TARGET_CITIES = [
-    "Adilabad",
-    "Bharuch",
-    "Betul",
-    "Basirhat",
-    "Baran"
-]
+---
 
-Priorities (Optional)
-PRIORITY = {
-    "Adilabad": "High",
-    "Basirhat": "High",
-    "Bharuch": "Medium",
-    "Baran": "Medium",
-    "Betul": "Low"
-}
+## ⚙️ System Constraints
+- **Number of destination cities:** 1 to 15  
+- **Single vehicle:** Only one truck per optimization run  
+- **Road network data:** OpenStreetMap via OSRM backend  
+- **Traffic model:** Simulated (not real-time)  
+- **Dynamic recalculation:** Route can be recomputed if constraints or destinations change  
 
-Time Windows (Optional)
-TIME_WINDOWS = {
-    "Adilabad": (9, 17),
-    "Bharuch": (10, 14)
-}
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/5fe5288b-9f36-4d60-a79b-f7431dd5246c" />
 
-📤 Expected Output
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/8e7c7178-1391-43b2-a356-b2d5df10395e" />
 
-Unoptimized route (baseline)
-
-Greedy route (heuristic)
-
-Final optimized route (AI-driven)
-
-Total travel time and distance
-
-Improvement percentage
-
-AI-generated explanation
-
-Example:
-
-Unoptimized Route:
-Agar → Adilabad → Bharuch → Betul → Basirhat → Baran
-Time: 3890 min
-
-Optimized Route:
-Agar → Baran → Betul → Adilabad → Bharuch → Basirhat
-Time: 3095 min
-
-Improvement: 20.44%
-
-🧠 AI & Optimization Techniques Used
-Layer	Technique
-Local routing	A* Search
-Baseline routing	Greedy Nearest Neighbor
-Global optimization	Genetic Algorithm (GA)
-Learning refinement	Ant Colony Optimization (ACO)
-Local refinement	Simulated Annealing (SA)
-Explainability	Gemini API / Rule-based XAI

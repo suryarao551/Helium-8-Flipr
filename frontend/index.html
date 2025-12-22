@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Route Optimizer</title>
+
+  <!-- TomTom SDK CSS -->
+  <link
+    rel="stylesheet"
+    href="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps.css"
+  />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app">
+    <!-- ============================= -->
+    <!-- SIDEBAR -->
+    <!-- ============================= -->
+    <aside class="sidebar">
+      <h2 class="brand-title">AI Route Optimizer</h2>
+
+      <!-- HUB CONFIG -->
+      <section class="config-section">
+        <label>Hub Location</label>
+        <div class="input-group">
+          <select id="hubSelect" class="input"></select>
+          <button id="setHubBtn" class="btn small">Set</button>
+        </div>
+
+        <label>Add Deliveries</label>
+        <div class="input-group">
+          <select id="deliverySelect" class="input"></select>
+          <button id="addDeliveryBtn" class="btn small">Add</button>
+        </div>
+
+        <div id="deliveryList" class="mini-list"></div>
+      </section>
+
+      <!-- PRIORITY -->
+      <section class="card">
+        <div class="cardTitle">Priority Deliveries</div>
+        <div class="inputRow">
+          <select id="priorityDropdown" class="input"></select>
+          <button id="addPriorityBtn" class="btn ghost">Add</button>
+        </div>
+        <div id="priorityList" class="list"></div>
+        <div class="muted small-text">
+          Cities added here will be visited first, in the same order.
+        </div>
+      </section>
+
+      <!-- ACTIONS -->
+      <div class="action-buttons">
+        <button id="runBtn" class="primary">Optimize Route</button>
+        <button id="resetBtn" class="secondary">Reset All</button>
+      </div>
+
+      <!-- TIME -->
+      <div class="total-time-card" id="totalTime">
+        <span class="label">Total Travel Time</span>
+        <div class="time-value">—</div>
+      </div>
+
+      <!-- TRAFFIC TOGGLE -->
+      <section class="card">
+        <div class="cardTitle">Live Traffic</div>
+        <label class="switch">
+          <input type="checkbox" id="trafficToggle" checked />
+          <span class="slider"></span>
+        </label>
+        <div class="muted small-text">
+          Toggle real-time traffic conditions
+        </div>
+      </section>
+
+      <!-- AI EXPLANATION -->
+      <section class="card explanation-card">
+        <div class="cardTitle">AI Route Explanation</div>
+        <button id="explainBtn" class="btn ghost full-width">
+          Why this route?
+        </button>
+        <div id="aiExplanation" class="explanation-content"></div>
+      </section>
+
+      <div id="diag" class="diag"></div>
+    </aside>
+
+    <!-- ============================= -->
+    <!-- MAP AREA -->
+    <!-- ============================= -->
+    <main class="map-area">
+      <div id="map"></div>
+
+      <div id="fatal" class="fatal">
+        <div id="fatalMsg"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================= -->
+  <!-- CONFIG + APP LOGIC -->
+  <!-- ============================= -->
+  <script src="web/config.js"></script>
+  <script src="web/loader.js"></script>
+  <script src="web/dashboard.js"></script>
+
+  <!-- ============================= -->
+  <!-- TOMTOM MAP + TRAFFIC LOGIC -->
+  <!-- ============================= -->
+  <script>
+    const map = tt.map({
+      key: TOMTOM_API_KEY,
+      container: "map",
+      center: [78.0, 20.0], // India center
+      zoom: 4
+    });
+
+    map.addControl(new tt.NavigationControl());
+
+    map.on("load", () => {
+      map.addLayer({
+        id: "traffic-flow",
+        type: "line",
+        source: {
+          type: "vector",
+          url: "tomtom://traffic-flow"
+        },
+        "source-layer": "traffic_flow",
+        layout: {
+          visibility: "visible"
+        },
+        paint: {
+          "line-width": 3,
+          "line-color": [
+            "match",
+            ["get", "confidence"],
+            0, "#00c853",   // free
+            1, "#ffeb3b",   // moderate
+            2, "#ff9800",   // heavy
+            3, "#f44336",   // severe
+            "#bdbdbd"
+          ]
+        }
+      });
+    });
+
+    // Traffic toggle
+    document
+      .getElementById("trafficToggle")
+      .addEventListener("change", (e) => {
+        if (map.getLayer("traffic-flow")) {
+          map.setLayoutProperty(
+            "traffic-flow",
+            "visibility",
+            e.target.checked ? "visible" : "none"
+          );
+        }
+      });
+  </script>
+</body>
+</html>

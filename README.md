@@ -56,3 +56,5 @@ The main objectives of this system are to:
 
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/5fe5288b-9f36-4d60-a79b-f7431dd5246c" />
 
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/8e7c7178-1391-43b2-a356-b2d5df10395e" />
+

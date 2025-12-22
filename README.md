@@ -53,3 +53,6 @@ The main objectives of this system are to:
 - **Road network data:** OpenStreetMap via OSRM backend  
 - **Traffic model:** Simulated (not real-time)  
 - **Dynamic recalculation:** Route can be recomputed if constraints or destinations change  
+
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/5fe5288b-9f36-4d60-a79b-f7431dd5246c" />
+
